@@ -1,5 +1,4 @@
-# Web Scraping and Deployment Dependencies
 streamlit
+pandas
 requests
 beautifulsoup4
-pandas
