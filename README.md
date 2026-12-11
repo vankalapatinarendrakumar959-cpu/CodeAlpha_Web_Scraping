@@ -1,58 +1,42 @@
-
-# Books Data Web Scraping Using Python
+# Books Data Web Scraper
 
 ## Project Overview
-This project was developed as part of the CodeAlpha Internship.
+This project is a Python-based web scraping application built using Streamlit.
 
-It extracts book information from the Books to Scrape website using Python web scraping techniques.
-
-## Objective
-To automatically collect book details and store them in a structured CSV dataset.
+It extracts book information from Books to Scrape and displays the results in an interactive dashboard.
 
 ## Technologies Used
 - Python
+- Streamlit
 - Requests
 - BeautifulSoup
 - Pandas
-- Visual Studio Code
 
 ## Features
 - Extract book titles
-- Collect book prices
-- Retrieve book ratings
+- Extract book prices
+- Display book ratings
 - Check book availability
-- Export extracted information into CSV
+- Display average book price
+- Visualize book prices using a bar chart
+- Download scraped data as a CSV file
 
-## Dataset
-The dataset contains:
-- Title
-- Price
-- Rating
-- Availability
+## How to Run
 
-Total records: 20 (first page).
+Install the dependencies:
 
-## Installation
-
-Install the required libraries:
-
+```bash
 pip install -r requirements.txt
+```
 
-## Run the Project
+Run the application:
 
-python scraper.py
+```bash
+python -m streamlit run app.py
+```
 
-## Output
-The extracted data is stored in:
+## Data Source
+https://books.toscrape.com/
 
-extracted_books_dataset.csv
-
-## Learning Outcomes
-- Understanding web scraping
-- HTML parsing
-- HTTP requests
-- Data extraction
-- CSV file generation using Pandas
-
-## Internship
-CodeAlpha Internship
+## Developer
+CodeAlpha Web Scraping Project
