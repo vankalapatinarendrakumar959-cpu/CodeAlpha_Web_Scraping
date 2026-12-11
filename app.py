@@ -13,6 +13,21 @@ st.set_page_config(
 st.title("📚 Books Data Web Scraper")
 st.write("Extract book titles, prices, ratings and availability.")
 
+# Get the latest GBP to INR exchange rate
+@st.cache_data(ttl=3600)
+def get_exchange_rate():
+    url = "https://open.er-api.com/v6/latest/GBP"
+    response = requests.get(url, timeout=15)
+    response.raise_for_status()
+
+    result = response.json()
+
+    if result.get("result") != "success":
+        raise ValueError("Exchange rate unavailable")
+
+    return result["rates"]["INR"]
+
+
 def scrape_books():
     url = "https://books.toscrape.com/catalogue/page-1.html"
     headers = {
@@ -30,12 +45,14 @@ def scrape_books():
     data = []
 
     for book in books:
+        price_gbp = float(
+            book.find("p", class_="price_color")
+            .text.replace("£", "").replace("Â", "").strip()
+        )
+
         data.append({
             "Title": book.h3.a["title"],
-            "Price": float(
-    book.find("p", class_="price_color")
-    .text.replace("£", "").replace("Â", "").strip()
-),
+            "Price_GBP": price_gbp,
             "Rating": book.find(
                 "p", class_="star-rating"
             )["class"][1],
@@ -46,37 +63,74 @@ def scrape_books():
 
     return pd.DataFrame(data)
 
+
 if st.button("🔍 Scrape Books Now"):
     try:
-        with st.spinner("Scraping books..."):
+        with st.spinner("Scraping books and converting prices..."):
             df = scrape_books()
-            df.to_csv("extracted_books_dataset.csv", index=False)
+
+            exchange_rate = get_exchange_rate()
+
+            # Convert GBP prices into INR
+            df["Price_INR"] = (
+                df["Price_GBP"] * exchange_rate
+            ).round(2)
+
             st.session_state["books"] = df
+            st.session_state["exchange_rate"] = exchange_rate
+
     except Exception as e:
         st.error(f"Scraping failed: {e}")
 
+
 if "books" in st.session_state:
     df = st.session_state["books"]
+    exchange_rate = st.session_state["exchange_rate"]
+
+    st.success("Books scraped and prices converted successfully!")
+
+    st.caption(
+        f"Exchange rate used: £1 = ₹{exchange_rate:.2f}"
+    )
 
     c1, c2, c3 = st.columns(3)
+
     c1.metric("Total Books", len(df))
-    c2.metric("Average Price", f"₹{df['Price'].mean():.2f}")
-    c3.metric("Available Books",
-              df["Availability"].str.contains(
-                  "In stock", case=False
-              ).sum())
+
+    c2.metric(
+        "Average Price",
+        f"₹{df['Price_INR'].mean():,.2f}"
+    )
+
+    c3.metric(
+        "Available Books",
+        df["Availability"].str.contains(
+            "In stock", case=False
+        ).sum()
+    )
 
     st.subheader("Extracted Book Details")
-    st.dataframe(df, use_container_width=True)
+
+    display_df = df.copy()
+    display_df["Price_INR"] = display_df["Price_INR"].apply(
+        lambda price: f"₹{price:,.2f}"
+    )
+
+    st.dataframe(display_df, use_container_width=True)
 
     st.subheader("Book Price Analysis")
-    st.bar_chart(df.set_index("Title")["Price"])
+
+    chart_df = df.set_index("Title")[["Price_INR"]]
+    st.bar_chart(chart_df)
+
+    st.subheader("Download Dataset")
 
     st.download_button(
         "⬇️ Download CSV Dataset",
         data=df.to_csv(index=False).encode("utf-8"),
-        file_name="extracted_books_dataset.csv",
+        file_name="books_prices_in_inr.csv",
         mime="text/csv"
     )
+
 else:
     st.info("Click 'Scrape Books Now' to extract book details.")
