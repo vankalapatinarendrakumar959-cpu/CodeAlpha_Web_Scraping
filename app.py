@@ -33,9 +33,9 @@ def scrape_books():
         data.append({
             "Title": book.h3.a["title"],
             "Price": float(
-                book.find("p", class_="price_color")
-                .text.replace("₹", "").replace("Â", "")
-            ),
+    book.find("p", class_="price_color")
+    .text.replace("£", "").replace("Â", "").strip()
+),
             "Rating": book.find(
                 "p", class_="star-rating"
             )["class"][1],
