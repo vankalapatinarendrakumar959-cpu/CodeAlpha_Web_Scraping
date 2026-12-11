@@ -34,7 +34,7 @@ def scrape_books():
             "Title": book.h3.a["title"],
             "Price": float(
                 book.find("p", class_="price_color")
-                .text.replace("£", "").replace("Â", "")
+                .text.replace("₹", "").replace("Â", "")
             ),
             "Rating": book.find(
                 "p", class_="star-rating"
@@ -60,7 +60,7 @@ if "books" in st.session_state:
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Books", len(df))
-    c2.metric("Average Price", f"£{df['Price'].mean():.2f}")
+    c2.metric("Average Price", f"₹{df['Price'].mean():.2f}")
     c3.metric("Available Books",
               df["Availability"].str.contains(
                   "In stock", case=False
