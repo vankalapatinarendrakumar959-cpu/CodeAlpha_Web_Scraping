@@ -45,7 +45,7 @@ def scrape_books():
     
     df = pd.DataFrame(data)
     
-    df['Price'] = df['Price'].str.replace('£', '').astype(float)
+    df['Price'] = df['Price'].str.replace('₹', '').astype(float)
     
     output_filename = "extracted_books_dataset.csv"
     df.to_csv(output_filename, index=False)
